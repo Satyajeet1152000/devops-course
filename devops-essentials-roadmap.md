@@ -65,7 +65,7 @@
 - Build, test and deploy stages
 - Keeping secrets safe
 - Security scanning
-- Jenkins (short demo)
+- Jenkins
 
 ---
 
