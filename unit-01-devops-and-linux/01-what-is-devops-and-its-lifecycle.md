@@ -126,64 +126,6 @@ git push → build → test → deploy
            └──── CI ───┘   └ CD ┘
 ```
 
-## See the problem in practice
-
-The commands below act like a manual deployment. Two folders play the roles of the laptop and the server.
-
-```bash
-mkdir -p ~/deploy-demo/laptop ~/deploy-demo/server
-cd ~/deploy-demo
-
-echo "version 1" > laptop/app.txt
-echo "color=blue" > laptop/config.txt
-cp laptop/app.txt laptop/config.txt server/
-```
-
-Now change both files, but deploy by hand and forget one:
-
-```bash
-echo "version 2" > laptop/app.txt
-echo "color=green" > laptop/config.txt
-cp laptop/app.txt server/
-
-diff -r laptop server
-```
-
-Output:
-
-```text
-diff -r laptop/config.txt server/config.txt
-1c1
-< color=green
----
-> color=blue
-```
-
-The server now runs the new app with the old settings. No command failed and no error appeared.
-
-The fix is to put the steps in a script, so that no step can be forgotten:
-
-```bash
-cat > deploy.sh <<'EOF'
-#!/usr/bin/env bash
-set -e
-
-cp laptop/* server/
-diff -r laptop server
-echo "Deployed: $(cat server/app.txt)"
-EOF
-
-bash deploy.sh
-```
-
-Output:
-
-```text
-Deployed: version 2
-```
-
-This is the main idea of DevOps in a few lines: **automate the step, then check the result**.
-
 ## Common misunderstandings
 
 | Statement | Reality |
@@ -191,30 +133,6 @@ This is the main idea of DevOps in a few lines: **automate the step, then check 
 | "DevOps is a tool" | It is a way of working. Tools only support it |
 | "DevOps means no testing team" | Testing still matters; more of it is automated |
 | "Installing Kubernetes means doing DevOps" | A small app with a good pipeline can be better DevOps than a complex setup |
-
-## Practice
-
-1. Change `laptop/app.txt` to `version 3`, run `deploy.sh`, and check `server/app.txt`.
-2. Add a new file in `laptop/` and deploy again. Does it reach the server?
-3. Delete a file from `laptop/` and deploy again. What does `diff` report, and why?
-4. Pick any app used daily. Write one example activity for each of the eight lifecycle stages.
-5. Waterfall, Scrum or Kanban: a support team gets new requests every hour; a team builds a new app and shows progress every two weeks; a machine must meet requirements that are fixed by law?
-6. A team works in two-week sprints, but releases only twice a year. Is it Agile? Is it DevOps?
-
-<details>
-<summary>Answer for 3</summary>
-
-`cp` only adds and overwrites files. It never deletes, so the old file stays on the server. `diff` prints `Only in server: ...` and the script stops, because `set -e` ends the script when a command fails.
-
-</details>
-
-<details>
-<summary>Answers for 5 and 6</summary>
-
-5. Kanban, because the work cannot be planned in rounds. Scrum, because of the regular feedback. Waterfall can fit, because the requirements hardly change.
-6. It plans and builds in an Agile way, but real users give feedback only twice a year. The DevOps part is missing: small, automated and frequent releases.
-
-</details>
 
 ## Summary
 
